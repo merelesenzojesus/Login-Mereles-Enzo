@@ -1,16 +1,99 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Administrador</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel de Asistencia</title>
+<style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+  body { background: #f2f2f2; margin: 0; padding: 15px; color: #222; }
+  .card { background: white; border: 1px solid #ddd; border-radius: 15px; padding: 20px; margin-bottom: 15px; }
+  .header-card { display: flex; justify-content: space-between; align-items: center; }
+  .header-card h2 { color: #0b3d91; margin: 0; font-size: 24px; line-height: 1.1; }
+  .btn-cerrar { background: #0b3d91; color: white; border: none; padding: 12px 20px; border-radius: 8px; font-size: 16px; cursor: pointer; }
+  h3 { color: #0b3d91; margin-top: 0; font-size: 22px; }
+  .fila { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; border-bottom: 1px solid #eee; }
+  .fila:last-child { border-bottom: none; }
+  .nombre { font-size: 18px; width: 110px; }
+  label { display: flex; align-items: center; gap: 8px; font-size: 17px; cursor: pointer; }
+  input[type="checkbox"] { width: 22px; height: 22px; appearance: none; border: 2px solid #999; border-radius: 5px; background: white; cursor: pointer; }
+  input[type="checkbox"]:checked { background: #0b3d91; border-color: #0b3d91; }
+  .btn-guardar { width: 100%; background: #0b3d91; color: white; border: none; padding: 15px; border-radius: 10px; font-size: 18px; cursor: pointer; margin-top: 10px; }
+</style>
 </head>
 <body>
-  <main class="welcome">
-    <h1>Bienvenido Admin</h1>
-    <p>Iniciaste sesión como administrador.</p>
-    <a href="index.html">Volver al login</a>
-  </main>
+
+<div class="card header-card">
+  <h2>Panel de<br>Asistencia</h2>
+  <button class="btn-cerrar" onclick="cerrarSesion()">Cerrar<br>Sesión</button>
+</div>
+
+<div class="card">
+  <h3>Lista de Alumnos</h3>
+  <div id="lista"></div>
+</div>
+
+<button class="btn-guardar" onclick="guardar()">Guardar Asistencia</button>
+<p id="resultado" style="text-align:center"></p>
+
+<script>
+  const lista = document.getElementById("lista");
+
+  // 1. Cuando abre la página, recupera lo que estaba guardado
+  let guardado = JSON.parse(localStorage.getItem("asistencia")) || {};
+
+  for (let i = 1; i <= 10; i++) {
+    const div = document.createElement("div");
+    div.className = "fila";
+    div.innerHTML = `
+      <span class="nombre">Alumno ${i}</span>
+      <label><input type="checkbox" name="alumno${i}" onclick="soloUno(this, 'alumno${i}')"> Presente</label>
+      <label><input type="checkbox" name="alumno${i}" onclick="soloUno(this, 'alumno${i}')"> Ausente</label>
+    `;
+    lista.appendChild(div);
+
+    // 2. Si ese alumno ya estaba marcado antes, lo vuelve a tildar
+    if (guardado[i] === "Presente") {
+      div.querySelectorAll('input')[0].checked = true;
+    }
+    if (guardado[i] === "Ausente") {
+      div.querySelectorAll('input')[1].checked = true;
+    }
+  }
+
+  function soloUno(checkbox, grupo) {
+    document.querySelectorAll(`input[name="${grupo}"]`).forEach(c => {
+      if (c !== checkbox) c.checked = false;
+    });
+    // 3. Cada vez que tildás, se guarda solo en el momento
+    guardarEnMemoria();
+  }
+
+  function guardarEnMemoria() {
+    let datos = {};
+    for (let i = 1; i <= 10; i++) {
+      let checks = document.querySelectorAll(`input[name="alumno${i}"]`);
+      if (checks[0].checked) datos[i] = "Presente";
+      if (checks[1].checked) datos[i] = "Ausente";
+    }
+    localStorage.setItem("asistencia", JSON.stringify(datos));
+  }
+
+  function guardar() {
+    guardarEnMemoria();
+    let presentes = 0, ausentes = 0;
+    for (let i = 1; i <= 10; i++) {
+      let checks = document.querySelectorAll(`input[name="alumno${i}"]`);
+      if (checks[0].checked) presentes++;
+      if (checks[1].checked) ausentes++;
+    }
+    document.getElementById("resultado").innerHTML = `Guardado! Presentes: ${presentes} | Ausentes: ${ausentes}`;
+  }
+
+  function cerrarSesion() {
+    // IMPORTANTE: acá NO se borra nada, solo te manda al login
+    window.location.href = "index.html";
+  }
+</script>
 </body>
 </html>
